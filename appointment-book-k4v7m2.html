@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Appointment Book</title>
+<meta name="description" content="A sparkly appointment book with tabs, alarms, month and week calendars and checklists.">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Appointments">
+<meta name="theme-color" content="#3A1529">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital@0;1&family=Playfair+Display:ital@0;1&family=Poppins:wght@400;500&display=swap">
+<style>
+/* Evolve With Nik palette, one look in both themes: plum velvet, gold glitter, oat paper, blush satin */
+:root{color-scheme:light;--paper:#F2E8D6;--soft:#FBF6EC;--plum:#5A2440;--deep:#3A1529;--rust:#96492E;--ink:#3A2A2E;--gold:#C8A24E;--shine:#EBCB83;--line:#DCC58F;--blush:#F6E4EA;--rose:#E3AFC0}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh}
+h1,h2,h3{font-weight:400;margin:0;color:var(--plum);text-wrap:balance;overflow-wrap:anywhere}
+h1{font:400 clamp(32px,7vw,50px)/1.05 'Playfair Display',Georgia,serif}
+h2{font:400 23px/1.25 'Playfair Display',Georgia,serif}
+h3{font:400 18px/1.3 Lora,Georgia,serif}
+p{margin:4px 0}.sm{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+input,select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font-size:16px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
+textarea{resize:vertical;min-height:88px;display:block}
+::placeholder{color:#8a7468;opacity:1}
+:focus-visible{outline:2.5px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 18px;border-radius:24px;background:var(--plum);color:#FFF8EA;line-height:1.25;text-decoration:none;text-align:center}
+.btn.l{background:none;box-shadow:inset 0 0 0 1.5px var(--plum);color:var(--plum)}
+.btn.g{background:linear-gradient(100deg,#D2AF5A,#F6E2A8 45%,#D2AF5A);color:var(--deep)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+a{color:var(--plum);text-underline-offset:3px}
+[hidden]{display:none!important}
+.w{max-width:1000px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:relative;overflow:hidden;color:#FFF3DA;padding:26px 0 34px;background:linear-gradient(90deg,#43182fee 20%,#43182f00 62%),
+ radial-gradient(circle,#ebcb83 0 1px,transparent 1.6px) 0 0/37px 41px,
+ radial-gradient(circle,#f6e4ea99 0 .8px,transparent 1.4px) 11px 17px/23px 29px,
+ radial-gradient(circle,#d98fa6 0 1.2px,transparent 1.8px) 5px 30px/61px 53px,
+ radial-gradient(120% 130% at 85% 0,#7d3558,#4a1c35 50%,var(--deep))}
+#top .w{position:relative;z-index:1}
+#top h1{color:#F7E3B0;max-width:58%}
+#top .by{font:italic 16px/1.4 Lora,serif;color:#F6E4EA;max-width:56%;margin-top:8px}
+#bow{position:absolute;right:max(4px,calc(50% - 480px));top:4px;width:clamp(150px,40vw,250px);z-index:0}
+.tw{position:absolute;width:var(--s);height:var(--s);fill:#FBE9B8;animation:tw var(--d) ease-in-out infinite;transform-origin:center}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
+#lace{height:20px;margin-top:-10px;position:relative;z-index:2;background:radial-gradient(circle at 12px 12px,var(--deep) 0 1.8px,transparent 2.4px) 0 0/24px 20px repeat-x,radial-gradient(circle at 12px 12px,var(--paper) 0 11.6px,transparent 12.2px) 0 0/24px 20px repeat-x}
+</style>
+<header id="top">
+ <svg id="bow" viewBox="0 0 240 190" aria-hidden="true">
+  <defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FBE3EB"/><stop offset="1" stop-color="#D98FA6"/></linearGradient><linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#C77C95"/><stop offset="1" stop-color="#A9587A"/></linearGradient></defs>
+  <path d="M112 78C92 112 78 140 52 172l26-4 12 18c18-34 30-66 36-100zM128 78c20 34 34 62 60 94l-26-4-12 18c-18-34-30-66-36-100z" fill="url(#s1)"/>
+  <path d="M112 84c-8 34-18 66-26 92M128 84c8 34 18 66 26 92" stroke="#C77C95" stroke-width="3" fill="none"/>
+  <path d="M116 66C84 16 34 4 18 28c-14 22-10 62 6 78 20 18 66 2 92-26z" fill="url(#s1)"/><path d="M124 66c32-50 82-62 98-38 14 22 10 62-6 78-20 18-66 2-92-26z" fill="url(#s1)"/>
+  <path d="M112 70C88 46 56 36 42 48c-10 10-8 32 2 40 14 10 46 2 68-12zM128 70c24-24 56-34 70-22 10 10 8 32-2 40-14 10-46 2-68-12z" fill="url(#s2)"/>
+  <path d="M28 34c8-14 30-10 48 4M212 34c-8-14-30-10-48 4" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>
+  <rect x="102" y="52" width="36" height="42" rx="13" fill="#E9B3C4"/><path d="M110 56c-3 12-3 22 0 34M130 56c3 12 3 22 0 34" stroke="#C77C95" stroke-width="2.5" fill="none"/>
+  <path d="M120 58l13 10-13 20-13-20z" fill="#F6E2A8" stroke="#C8A24E" stroke-width="2"/><path d="M107 68h26M120 58l-5 10 5 20 5-20z" stroke="#C8A24E" stroke-width="1.5" fill="none"/>
+ </svg>
+ <div class="w"><h1>My Appointment Book</h1><p class="by" id="hello">Everything you need to show up for, in one pretty place</p></div>
+</header>
+<div id="lace"></div>
+
+<style>
+#tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px max(12px,calc(50vw - 484px)) 0;position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:2px solid var(--gold)}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 13px;border-radius:14px 14px 0 0;background:var(--c);color:#fff;font-size:15px;opacity:.93}
+#tabs button[aria-current]{background:var(--blush);color:var(--plum);box-shadow:inset 0 0 0 2px var(--gold);opacity:1;font-weight:500}
+#tabs em{font-style:normal;font-size:13px;background:#ffffff38;border-radius:10px;padding:0 7px}
+#tabs [aria-current] em{background:var(--plum);color:#fff}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#page{padding-block:20px 130px}
+.next{position:relative;overflow:hidden;border-radius:24px;padding:20px;background:linear-gradient(125deg,#FBEEF2,#F1CBD7);box-shadow:0 0 0 2px var(--gold),0 0 0 6px var(--soft),0 0 0 7.5px var(--line);margin:8px 8px 26px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.date{width:88px;border-radius:16px;overflow:hidden;background:#fff;text-align:center;color:var(--plum);box-shadow:0 0 0 1.5px var(--gold)}
+.date i{display:block;font-style:normal;font-size:14px;background:var(--c,var(--plum));color:#fff;padding:3px}.date b{display:block;font:400 38px/1.1 'Playfair Display',serif;padding-top:3px}.date span{display:block;font-size:13px;padding-bottom:6px}
+.count{display:inline-block;background:var(--plum);color:#F7E3B0;border-radius:16px;padding:4px 14px;font-size:15px;margin-bottom:8px}
+.next h2{font-size:27px;line-height:1.12}.next .btns{grid-column:1/-1;margin-top:0}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:10px 0 26px}
+.week button{background:var(--soft);border-radius:14px;padding:8px 0;min-height:80px;display:flex;flex-direction:column;align-items:center;font-size:13px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.week button.has{background:var(--blush);box-shadow:inset 0 0 0 2px var(--gold)}.week b{font:400 21px/1.2 'Playfair Display',serif;color:var(--plum)}
+.dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;margin-top:4px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.grp{margin:0 0 24px}.grp h2{display:flex;align-items:center;gap:8px;margin-bottom:8px}.grp h2::before,.sp::before{content:"";width:18px;height:18px;flex:none;background:var(--gold);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.ap{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--soft);border-radius:18px;padding:12px;margin-bottom:9px;box-shadow:0 0 0 1.5px var(--line)}
+.ap .o{width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--soft),0 0 0 3.5px var(--gold)}
+.ap h3{line-height:1.25}.ap p{margin:1px 0 0;font-size:14px}.ap time{text-align:right;font-size:14px;color:var(--plum);line-height:1.35}.ap time b{display:block;font:400 17px/1.2 Lora,serif}
+.st{display:inline-block;font-size:13px;border-radius:9px;padding:1px 9px;background:var(--blush);color:var(--plum);margin-top:3px}
+.empty{background:var(--blush);border-radius:24px;padding:24px 18px;text-align:center;box-shadow:inset 0 0 0 1.5px var(--rose)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin-top:16px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:104px;padding:12px 8px;border-radius:18px;background:var(--c);color:#fff;font-size:15px;line-height:1.25;text-align:center;box-shadow:inset 0 0 0 3px var(--c),inset 0 0 0 4px #F6E2A8}
+.tile .ic{width:30px;height:30px}.tile.off{opacity:.45}.tile small{font-size:13px}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:16px}.head .o{width:58px;height:58px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px var(--soft),0 0 0 5px var(--gold)}.head .ic{width:28px;height:28px}.head h2{font-size:29px;line-height:1.1}
+.demo{background:var(--shine);color:var(--deep);border-radius:14px;padding:10px 14px;margin-bottom:18px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.mon{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:10px}.mon button{height:44px;border-radius:50%;background:var(--plum);color:#F7E3B0;font-size:22px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:22px}.cal>span{text-align:center;font-size:13px}
+.cal button{min-height:58px;background:var(--soft);border-radius:11px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;box-shadow:inset 0 0 0 1px var(--line)}
+.cal .has{background:var(--blush)}.cal .now{box-shadow:inset 0 0 0 2.5px var(--gold)}.cal [aria-pressed=true]{background:var(--plum);color:#F7E3B0}.cal [aria-pressed=true] .dots i{box-shadow:0 0 0 1.5px #F7E3B0}
+@media(min-width:760px){.two{display:grid;grid-template-columns:1.15fr 1fr;gap:30px;align-items:start}.next{padding:26px}.next .date{width:96px}.next h2{font-size:32px}.cal button{min-height:68px}}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--deep);color:#F6E4EA;box-shadow:0 -2px 0 var(--gold);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+#bar div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
+#bar button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;border-radius:12px}
+#bar [aria-current]{color:var(--shine)}
+#bar .plus span{width:58px;height:58px;border-radius:50%;margin-top:-26px;background:radial-gradient(circle at 32% 28%,#FFF6DC,#EBCB83 45%,#C8A24E);color:var(--deep);display:grid;place-items:center;box-shadow:0 0 0 4px var(--deep),0 0 0 5.5px var(--gold)}#bar .plus .ic{width:28px;height:28px;stroke-width:2.4}
+dialog{border:0;border-radius:24px;background:var(--paper);color:var(--ink);width:min(560px,calc(100vw - 20px));max-width:none;max-height:92vh;max-height:92dvh;overflow:auto;padding:0;box-shadow:0 0 0 2px var(--gold)}
+dialog::backdrop{background:#2a0e1ecc}
+.dh{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:1fr 44px;gap:10px;align-items:center;padding:14px 14px 14px 20px;background:var(--c,var(--plum));color:#fff}.dh h2{color:#fff}.dh button{height:44px;border-radius:50%;background:#ffffff2e;font-size:24px;line-height:1}
+.db{padding:18px 20px 24px}
+label,.lb{display:block;font-size:15px;color:var(--rust);margin:16px 0 5px}
+.db>label:first-child{margin-top:0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 13px;border-radius:22px;background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px;text-align:left}
+.chip[aria-pressed=true]{background:var(--c,var(--plum));color:#fff;box-shadow:none}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;color:var(--plum);font:400 18px Lora,serif;margin-top:16px;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:24px;margin-left:auto}details[open]>summary::after{content:"–"}
+.warn{background:#FBE3B6;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:15px}
+.ft{position:sticky;bottom:0;background:var(--paper);padding:12px 20px 16px;border-top:1.5px solid var(--line)}.ft .btn{width:100%}
+.fact{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:10px 0;border-bottom:1.5px solid var(--line);overflow-wrap:anywhere}.fact>span:first-child{color:var(--rust);font-size:15px}
+.ck{display:grid;grid-template-columns:44px 1fr 40px;align-items:center;border-bottom:1.5px solid var(--line)}.ck>button{min-height:44px}.ck i{display:grid;place-items:center;width:26px;height:26px;margin:auto;border-radius:50%;box-shadow:inset 0 0 0 2px var(--gold);background:#fff}.ck [aria-pressed=true] i{background:var(--plum)}.ck [aria-pressed=true] i::after{content:"";width:14px;height:14px;background:var(--shine);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--deep);color:#FFF3DA;border-radius:14px;padding:10px 16px;display:flex;gap:14px;align-items:center;width:max-content;max-width:92vw;font-size:15px;box-shadow:0 0 0 2px var(--shine)}#toast button{color:var(--shine);min-height:36px;text-decoration:underline}
+.pop{position:fixed;z-index:60;width:22px;height:22px;fill:#E2B94F;pointer-events:none;animation:pop .9s ease-out forwards}@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(160deg) scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pop{display:none}}
+#alm{width:min(400px,calc(100vw - 32px));text-align:center;padding:26px 22px;background:linear-gradient(140deg,#FBEEF2,#F1CBD7);box-shadow:0 0 0 3px var(--gold),0 0 0 8px var(--soft)}
+#alm .bell{width:74px;height:74px;margin:auto;border-radius:50%;display:grid;place-items:center;color:var(--deep);background:radial-gradient(circle at 32% 28%,#FFF6DC,#EBCB83 45%,#C8A24E);animation:ring .7s ease-in-out infinite alternate}#alm .bell .ic{width:36px;height:36px}@keyframes ring{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+#alm h2{font-size:28px;margin:14px 0 4px}#alm .btn{width:100%}
+.wd{border-bottom:1.5px solid var(--line);padding:6px 0 4px}.wd>div{display:grid;grid-template-columns:auto 1fr 44px;gap:10px;align-items:center}.wd>div button{width:44px;height:44px;border-radius:50%;color:var(--plum);display:grid;place-items:center}.wd.now{background:var(--blush);border-radius:16px;padding-inline:12px;margin-inline:-6px;box-shadow:inset 0 0 0 2px var(--gold)}
+.know{background:var(--soft);border-radius:20px;padding:4px 18px 18px;box-shadow:0 0 0 1.5px var(--line);margin-top:26px}.know summary{margin-top:0}.know h3{margin:12px 0 2px}
+</style>
+<nav id="tabs" aria-label="Appointment types"></nav>
+<main class="w" id="page"></main>
+<nav id="bar" aria-label="Main"><div id="nav"></div></nav>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-label="Appointment"></dialog>
+<dialog id="alm" aria-label="Appointment alarm"></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),uid=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const STAR='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z';
+/* ---------- icons and appointment types ---------- */
+const I={
+all:'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/>',
+plus:'<path d="M12 4v16M4 12h16"/>',bell:'<path d="M5 17c2-2 2-4 2-7a5 5 0 0 1 10 0c0 3 0 5 2 7zM10 20c1 1.500 3 1.500 4 0M12 5V3"/>',tabs:'<path d="M3 8h18v12H3zM3 8V4h7l2 4"/>',past:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+doctor:'<path d="M5 3v6a5 5 0 0 0 10 0V3M10 14v2a5 5 0 0 0 9 3v-5"/><circle cx="19" cy="12" r="2"/>',
+dental:'<path d="M12 6C9 3 4 4 4 9c0 4 2 5 2.500 9 .3 3 2.500 3 3 0 .4-2.500 1-4 2.500-4s2.100 1.500 2.500 4c.5 3 2.700 3 3 0C18 14 20 13 20 9c0-5-5-6-8-3z"/>',
+kids:'<circle cx="12" cy="8" r="5"/><path d="M10 8h.01M14 8h.01M10 10.500c1 1 3 1 4 0M5 21c0-4 3-6 7-6s7 2 7 6"/>',
+well:'<path d="M12 21c-6 0-9-4-9-9 4 0 7 2 9 9 2-7 5-9 9-9 0 5-3 9-9 9zM12 16c-3-4-3-8 0-12 3 4 3 8 0 12"/>',
+school:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/>',
+conf:'<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.500"/><path d="M2 20c0-4 2-6 6-6s6 2 6 6M15 14c4-1 7 1 7 5"/>',
+interview:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18M12 12v3"/>',
+work:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/>',
+beauty:'<path d="M9 11h6v10H9zM10 11V6l4-3v8M9 15h6"/>',
+home:'<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',
+car:'<path d="M3 16v-4l2-6h14l2 6v4zM3 12h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+legal:'<path d="M12 3v18M7 21h10M4 7h16M4 7l-2 7h5zM20 7l-3 7h5z"/>',
+church:'<path d="M12 2v7M9 5h6M5 21V12l7-4 7 4v9zM10 21v-4h4v4"/>',
+fam:'<path d="M12 20C5 15 3 11 4 8c1-4 6-4 8 0 2-4 7-4 8 0 1 3-1 7-8 12z"/>',
+pet:'<circle cx="6" cy="10" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 12c-3 0-6 4-5 6s3 1 5 1 4 1 5-1-2-6-5-6z"/>',
+travel:'<path d="M2 13l20-9-6 17-4-7z"/>',other:'<path d="M12 3l2.500 6 6.500.5-5 4 1.700 6.500L12 16l-5.700 4L8 13.500l-5-4L9.500 9z"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k]||I.other}</svg>`;
+/* id, name, icon, colour, things people usually bring or do */
+const BASE=[
+['doctor','Doctor','doctor','#AD4569',['Insurance card','Photo ID','List of medicines','My questions','Copay']],
+['dental','Dentist and eyes','dental','#8C3F63',['Insurance card','Photo ID','Glasses or contacts','My questions']],
+['kids','Kids’ doctor','kids','#B0503F',['Insurance card','Shot record','School or sports form','Snack and something to do','My questions']],
+['well','Therapy and wellness','well','#7A4A78',['What I want to talk about','Insurance card','Private spot if it is online']],
+['school','School','school','#A0532F',['Forms to sign','Photo ID','Report card or records','My questions']],
+['conf','Conferences','conf','#86601A',['My questions','Notes about how they are doing','Pen and paper','Report card']],
+['interview','Interviews','interview','#5A2440',['Copies of my resume','Outfit ready the night before','Look up the company','Questions to ask them','Directions or meeting link tested']],
+['work','Work and business','work','#6B4A3A',['Agenda or notes','Meeting link tested','Documents to share']],
+['beauty','Hair, nails and beauty','beauty','#B8437A',['Inspo pictures','Deposit paid','Cash for tip']],
+['home','Home and repairs','home','#8A5626',['Someone there to let them in','Pictures of the problem','Account number handy']],
+['car','Car','car','#5E4152',['Registration','Proof of insurance','Ride home if I leave it']],
+['legal','Legal and money','legal','#4A2B45',['Photo ID','Case or account paperwork','Copies of everything','My questions']],
+['church','Church and community','church','#8F6A1E',['Bible','What I signed up to bring']],
+['fam','Family and friends','fam','#B5475A',['Gift or card','What I said I would bring']],
+['pet','Pets','pet','#77502F',['Shot record','Leash or carrier']],
+['travel','Travel','travel','#7D3B52',['Photo ID or passport','Confirmation number','Chargers']],
+['other','Everything else','other','#6A4F5B',[]]].map(([id,n,i,c,b])=>({id,n,i,c,b}));
+const PAL=['#AD4569','#5A2440','#A0532F','#86601A','#7A4A78','#B8437A','#77502F','#4A2B45'],PI=['other','fam','well','school','work','beauty','home','pet','travel'];
+/* ---------- state ---------- */
+const K='evolve-appointments-v1';let mode='m',S={items:{},set:{custom:[],hidden:[]},q:{}},demo=null,view='home',ym,day,find='',draft=null,dirtyTab=null;
+try{const o=JSON.parse(localStorage.getItem(K));if(o&&o.items)S={items:o.items,set:Object.assign({custom:[],hidden:[]},o.set),q:o.q||{}}}catch{}
+const HOSTED=false;let canKeep=true,col=null,dl=null,ready=false,busy=false,stat='Saved on this device';
+const keep=()=>{try{localStorage.setItem(K,JSON.stringify(S));canKeep=true}catch{canKeep=false}};
+const items=()=>demo||S.items,cats=()=>[...BASE,...S.set.custom.map(c=>({b:[],...c}))],cat=id=>cats().find(c=>c.id===id)||BASE[BASE.length-1],shown=()=>cats().filter(c=>!S.set.hidden.includes(c.id));
+function put(a){if(demo){demo[a.id]=a;return}S.items[a.id]=a;S.q[a.id]=1;keep();flush()}
+function del(id){if(demo){delete demo[id];return}delete S.items[id];S.q[id]=1;keep();flush()}
+function putSet(){S.q._settings=1;keep();flush()}
+async function flush(){
+ if(!col||!ready||busy)return;busy=true;let bad=0;
+ for(const id of Object.keys(S.q)){const v=id==='_settings'?S.set:S.items[id],was=JSON.stringify(v);
+  try{v?await col.doc(id).set(JSON.parse(was)):await col.doc(id).delete();if(JSON.stringify(id==='_settings'?S.set:S.items[id])===was)delete S.q[id]}catch{bad=1;break}}
+ keep();busy=false;stat=bad?'Saved on this device':'Saved to your account, on every device you sign in on';const e=$('stat');if(e)e.textContent=stat;
+ if(!bad&&Object.keys(S.q).length)flush()}
+function link(){}
+let last='';
+/* ---------- dates ---------- */
+const p2=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},plus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return ds(d)},today=()=>ds(new Date());
+const f=(s,o)=>dt(s).toLocaleDateString('en-US',o),long=s=>f(s,{weekday:'long',month:'long',day:'numeric',year:dt(s).getFullYear()===new Date().getFullYear()?undefined:'numeric'});
+const tm=t=>{if(!t)return'';const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+p2(m)+(h<12?' am':' pm')};
+const at=(d,t)=>{const x=dt(d),[h,m]=(t||'00:00').split(':').map(Number);x.setHours(h,m);return x};
+const start=a=>at(a.d,a.t),end=a=>{if(!a.t)return at(plus(a.d,1));if(a.e){const x=at(a.d,a.e);return x>start(a)?x:at(plus(a.d,1),a.e)}return new Date(+start(a)+36e5)};
+const days=s=>Math.round((dt(s)-dt(today()))/864e5);
+function until(a){const n=new Date(),s=start(a),k=days(a.d);if(a.t&&n>=s&&n<end(a))return'Happening now';if(end(a)<=n)return k===0?'Earlier today':k===-1?'Yesterday':-k+' days ago';if(k===0){if(!a.t)return'Today';const m=Math.ceil((s-n)/6e4),h=Math.floor(m/60);return'Today, in '+(h?h+(h===1?' hour ':' hours ')+(m%60?m%60+' min':''):m+' min').trim()}if(k===1)return'Tomorrow';if(k<0)return'Happening now';return'In '+k+' days'}
+const by=a=>a.t&&+a.early?tm((x=>p2(x.getHours())+':'+p2(x.getMinutes()))(new Date(start(a)-a.early*6e4))):'';
+const sorted=()=>Object.values(items()).sort((a,b)=>(a.d+(a.t||'')).localeCompare(b.d+(b.t||''))),isUp=a=>a.s!=='canceled'&&!a.s&&end(a)>new Date(),ups=()=>sorted().filter(isUp),olds=()=>sorted().filter(a=>!isUp(a)).reverse();
+const SN={went:'I went',missed:'Missed it',moved:'Rescheduled',canceled:'Canceled'};
+const mapUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p);
+/* ---------- alarms: a pop-up and chime while the book is open; the phone calendar rings when it is closed ---------- */
+const AL=[[1440,'1 day before'],[120,'2 hours before'],[60,'1 hour before'],[30,'30 min before'],[15,'15 min before'],[0,'At start time']],als=a=>Array.isArray(a.al)?a.al:[1440,60],alTxt=a=>AL.filter(x=>als(a).includes(x[0])).map(x=>x[1]).join(', ')||'None';
+const AK='evolve-alarms-v1';let rung={},snz=[],SK='evolve-snooze-v1',ac=null,bell=0;try{rung=JSON.parse(localStorage.getItem(AK))||{};snz=JSON.parse(localStorage.getItem(SK))||[]}catch{}
+const keepSnz=()=>{try{localStorage.setItem(SK,JSON.stringify(snz))}catch{}};
+const rk=(a,m)=>[a.id,a.d,a.t,m].join('|'),due=a=>a.t?als(a).filter(m=>start(a)-m*6e4<=Date.now()&&!rung[rk(a,m)]):[],hush=(a,l)=>{l.forEach(m=>rung[rk(a,m)]=Date.now());for(const k in rung)if(Date.now()-rung[k]>1728e5)delete rung[k];try{localStorage.setItem(AK,JSON.stringify(rung))}catch{}};
+document.addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}},true);
+function chime(){if(!ac||ac.state!=='running')return;[784,988,1175,1568].forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.17;o.type='sine';o.frequency.value=h;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.2)})}
+function ring(a,test){const M=$('alm');M.dataset.v=a.id;M.innerHTML=`<div class="bell">${ic('bell')}</div><h2>${esc(a.n)}</h2><p><span class="count" style="margin-top:6px">${until(a)}</span></p><p>${long(a.d)} at ${tm(a.t)}</p>${by(a)?`<p>Be there by ${by(a)}</p>`:''}${a.p?`<p>${esc(a.p)}</p>`:''}<div class="btns"><button class="btn" data-a="hush">Got it</button>${test?'':'<button class="btn l" data-a="snooze">Remind me in 10 minutes</button>'}${test||D.open?'':`<button class="btn l" data-a="almsee" data-v="${esc(a.id)}">Open details</button>`}</div>`;if(!M.open)M.showModal();chime();clearInterval(bell);let n=0;bell=setInterval(()=>{if(++n>9||!M.open)clearInterval(bell);else chime()},3000)}
+function alarms(){if(demo||$('alm').open)return;const i=snz.findIndex(z=>z.at<=Date.now());if(i>=0){const a=S.items[snz.splice(i,1)[0].id];keepSnz();if(a&&!a.s&&end(a)>new Date())return ring(a)}
+ for(const a of Object.values(S.items)){if(a.s||!a.t||start(a)<Date.now()-6e5)continue;const l=due(a);if(l.length){hush(a,l);return ring(a)}}}
+$('alm').addEventListener('close',()=>{clearInterval(bell);setTimeout(alarms,600)});
+const gcal=a=>{const z=d=>ds(d).replace(/-/g,'')+'T'+p2(d.getHours())+p2(d.getMinutes())+'00';return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(a.n)+'&dates='+(a.t?z(start(a))+'/'+z(end(a)):a.d.replace(/-/g,'')+'/'+plus(a.d,1).replace(/-/g,''))+(a.p?'&location='+encodeURIComponent(a.p):'')};
+const know=()=>`<details class="know"><summary>Good to know</summary>
+<h3>Alarms inside the book</h3><p>Pick your alarm times on each appointment. While the book is open on your screen, a pop-up and chime go off at those times. If the book was closed, you see the alert the next time you open it.</p>
+<h3>Alarms when the book is closed</h3><p>The book cannot ring while it is closed. Open the appointment and send it to your phone calendar, and your phone does the ringing. If you change the day or time later, change it in your phone calendar too.</p>
+<h3>Hearing the chime</h3><p>Turn your sound up and silent mode off, and tap anywhere in the book once after you open it.</p>
+<h3>Where it is saved</h3><p>${stat}. ${col?'':'Another phone or computer will not show the same appointments. '}You can copy a backup from the Past page any time.</p>${HOSTED?'':'<h3>Keep it like an app</h3><p>On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome, tap the menu, then Add to Home screen. Do this before you add appointments, then always open it from that icon. Your phone may clear a web page you have not opened in a while, so make a backup now and then.</p>'}
+<div class="btns"><button class="btn" data-a="test">Try the alarm</button></div></details>`;
+/* ---------- pieces ---------- */
+const row=a=>{const c=cat(a.c),sub=[a.who,a.w,a.p].filter(Boolean).join(' · ');return`<button class="ap" style="--c:${esc(c.c)}" data-a="see" data-v="${esc(a.id)}"><span class="o">${ic(c.i)}</span><span><h3>${esc(a.n)}</h3>${sub?`<p>${esc(sub)}</p>`:''}${isUp(a)?'':`<span class="st">${a.s?SN[a.s]:'How did it go?'}</span>`}</span><time><b>${a.t?tm(a.t):'All day'}</b>${f(a.d,{weekday:'short',month:'short',day:'numeric'})}</time></button>`};
+const grp=(t,l)=>l.length?`<section class="grp"><h2>${t}</h2>${l.map(row).join('')}</section>`:'';
+const groups=l=>{const g=new Map();for(const a of l){const k=days(a.d),t=k<=0?'Today':k===1?'Tomorrow':k<7?'This week':f(a.d,{month:'long',year:'numeric'});g.has(t)||g.set(t,[]);g.get(t).push(a)}return[...g].map(([t,x])=>grp(t,x)).join('')};
+const dots=l=>`<span class="dots">${l.slice(0,4).map(a=>`<i style="--c:${esc(cat(a.c).c)}"></i>`).join('')}</span>`;
+function nextCard(a){const c=cat(a.c),b=by(a);return`<section class="next" style="--c:${esc(c.c)}"><div class="date"><i>${f(a.d,{month:'short'})}</i><b>${dt(a.d).getDate()}</b><span>${f(a.d,{weekday:'long'})}</span></div><div><span class="count" id="count" data-v="${esc(a.id)}">${until(a)}</span><h2>${esc(a.n)}</h2><p>${esc([a.t?tm(a.t)+(a.e?' to '+tm(a.e):''):'All day',c.n,a.who&&'for '+a.who].filter(Boolean).join(' · '))}</p>${b?`<p>Be there by ${b}</p>`:''}${a.p?`<p>${esc(a.p)}</p>`:''}</div><div class="btns"><button class="btn" data-a="see" data-v="${esc(a.id)}">Open details</button>${a.p?`<a class="btn l" href="${esc(mapUrl(a.p))}" target="_blank" rel="noopener">Directions</a>`:''}</div></section>`}
+const tiles=(act)=>`<div class="grid">${shown().map(c=>`<button class="tile" style="--c:${esc(c.c)}" data-a="${act}" data-v="${esc(c.id)}">${ic(c.i)}${esc(c.n)}</button>`).join('')}</div>`;
+const listHtml=()=>{const q=find.trim().toLowerCase();if(!q)return groups(ups().slice(1));const l=sorted().filter(a=>[a.n,a.who,a.w,a.p,a.notes,a.after,cat(a.c).n].join(' ').toLowerCase().includes(q));return l.length?grp('Found '+l.length,l):'<p>Nothing matches that yet.</p>'};
+/* ---------- views ---------- */
+const V={
+home(){const u=ups(),any=sorted().length;
+ if(!any)return`<section class="empty"><h2>What do you have coming up?</h2><p>Tap the kind of appointment and fill in the day and time. It goes straight to its own tab.</p>${tiles('new')}<div class="btns" style="justify-content:center"><button class="btn g" data-a="demo">Show me an example book</button></div></section>`+know();
+ const ask=olds().filter(a=>!a.s&&days(a.d)>-15);
+ return(u[0]?`<h2 class="sp" style="display:flex;gap:8px;align-items:center;margin-bottom:12px">Next up</h2>`+nextCard(u[0]):`<section class="empty" style="margin-bottom:24px"><h2>Your calendar is clear</h2><p>Nothing coming up. Enjoy the breathing room.</p><div class="btns" style="justify-content:center"><button class="btn" data-a="new">Add an appointment</button></div></section>`)
+ +`<h2>My next 7 days</h2><div class="week">${[...Array(7)].map((_,i)=>{const d=plus(today(),i),l=u.filter(a=>a.d===d);return`<button class="${l.length?'has':''}" data-a="goday" data-v="${d}" aria-label="${long(d)}, ${l.length} appointments">${i?f(d,{weekday:'short'}):'Today'}<b>${dt(d).getDate()}</b>${dots(l)}</button>`}).join('')}</div>`
+ +grp('How did these go?',ask.slice(0,5))+`<label for="find" style="margin-top:0">Find an appointment</label><input id="find" type="search" placeholder="Name, place, person or type" value="${esc(find)}" style="margin-bottom:22px"><div id="list">${listHtml()}</div>`+know()},
+cal(){const pick=`<div class="chips" style="justify-content:center;margin-bottom:14px">${[['m','Month'],['w','Week']].map(([k,t])=>`<button class="chip" data-a="calmode" data-v="${k}" aria-pressed="${mode===k}">${t}</button>`).join('')}</div>`;
+ if(mode==='w'){const s=plus(day,-dt(day).getDay()),l=sorted().filter(x=>x.s!=='canceled'),n=l.filter(a=>a.d>=s&&a.d<=plus(s,6)).length;return pick+`<div class="mon"><button data-a="wk" data-v="-7" aria-label="Week before">‹</button><h2>${f(s,{month:'short',day:'numeric'})} to ${f(plus(s,6),{month:'short',day:'numeric'})}</h2><button data-a="wk" data-v="7" aria-label="Next week">›</button></div><p style="text-align:center;margin-bottom:14px">${n?n+(n===1?' appointment':' appointments')+' this week':'Nothing booked this week'}</p>`+[...Array(7)].map((_,i)=>{const d=plus(s,i),x=l.filter(a=>a.d===d);return`<section class="wd${d===today()?' now':''}"><div><h3>${f(d,{weekday:'long'})}</h3><span class="sm">${f(d,{month:'short',day:'numeric'})}${d===today()?', today':''}</span><button data-a="newday" data-v="${d}" aria-label="Add on ${long(d)}">${ic('plus')}</button></div>${x.map(row).join('')}</section>`}).join('')+'<div class="btns"><button class="btn l" data-a="now">Back to this week</button></div>'}
+ const[y,m]=ym.split('-').map(Number),a=sorted().filter(x=>x.s!=='canceled'),off=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();let h='SMTWTFS'.split('').map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(off);
+ for(let i=1;i<=n;i++){const d=ym+'-'+p2(i),l=a.filter(x=>x.d===d);h+=`<button data-a="day" data-v="${d}" aria-pressed="${d===day}" aria-label="${long(d)}, ${l.length} appointments" class="${l.length?'has ':''}${d===today()?'now':''}">${i}${dots(l)}</button>`}
+ const l=a.filter(x=>x.d===day);
+ return pick+`<div class="two"><section><div class="mon"><button data-a="mon" data-v="-1" aria-label="Month before">‹</button><h2>${f(ym+'-01',{month:'long',year:'numeric'})}</h2><button data-a="mon" data-v="1" aria-label="Next month">›</button></div><div class="cal">${h}</div></section><section><h2 style="margin-bottom:10px">${long(day)}</h2>${l.map(row).join('')||'<p>Nothing booked this day.</p>'}<div class="btns"><button class="btn" data-a="newday" data-v="${day}">Add to this day</button>${day!==today()?'<button class="btn l" data-a="now">Back to today</button>':''}</div></section></div>`},
+tabs(){return`<h2 style="font-size:29px">All my tabs</h2><p>Tap a tab to open it.</p><div class="grid">${shown().map(c=>{const n=ups().filter(a=>a.c===c.id).length;return`<button class="tile" style="--c:${esc(c.c)}" data-a="go" data-v="c:${esc(c.id)}">${ic(c.i)}${esc(c.n)}<small>${n?n+' coming up':'Nothing booked'}</small></button>`}).join('')}<button class="tile" style="--c:#3A1529" data-a="newtab">${ic('plus')}Make my own tab</button></div>
+ <details><summary>Hide tabs I do not use</summary><p class="sm" style="margin-bottom:10px">Hiding a tab never deletes what is in it. Those appointments still show on Upcoming and Calendar.</p><div class="chips">${cats().map(c=>{const o=!S.set.hidden.includes(c.id);return`<button class="chip" style="--c:${esc(c.c)}" data-a="hide" data-v="${esc(c.id)}" aria-pressed="${o}">${ic(c.i)}${esc(c.n)}</button>`}).join('')}</div></details>`},
+past(){const l=olds(),w=l.filter(a=>a.s==='went').length;return`<h2 style="font-size:29px">Past appointments</h2><p>${l.length?`${l.length} saved${w?', '+w+' you made it to':''}. Open one to read your notes or book the follow-up.`:'Once an appointment is over it moves here by itself, notes and all.'}</p><div style="margin-top:14px">${l.map(row).join('')}</div>
+ <section class="grp" style="margin-top:26px"><h2>Keep it safe</h2><p id="stat">${canKeep?stat:'This browser is not saving. Keep the page open or make a backup.'}</p><div class="btns"><button class="btn l" data-a="backup">Download a backup</button><button class="btn l" data-a="icsall">Send upcoming to my phone calendar</button><button class="btn l" data-a="copyback">Copy a backup</button><button class="btn l" data-a="pick">Bring back a backup file</button></div><details><summary>Paste a copied backup</summary><textarea id="pb" aria-label="Copied backup" placeholder="Paste it here"></textarea><button class="btn" data-a="paste" style="margin-top:10px">Bring it back</button></details><input id="file" type="file" accept=".json,application/json" hidden></section>`},
+c(id){const c=cat(id),l=sorted().filter(a=>a.c===id),u=l.filter(isUp),o=l.filter(a=>!isUp(a)).reverse(),own=S.set.custom.some(x=>x.id===id);
+ return`<div class="head" style="--c:${esc(c.c)}"><span class="o">${ic(c.i)}</span><div><h2>${esc(c.n)}</h2><p>${u.length?u.length+' coming up':'Nothing booked right now'}</p></div></div><button class="btn" style="width:100%;margin-bottom:22px;background:${esc(c.c)}" data-a="new" data-v="${esc(id)}">Add to ${esc(c.n)}</button>${groups(u)}${c.b.length?`<section class="empty" style="text-align:left;margin-bottom:24px"><h2>Good to have ready</h2><p>${c.b.map(esc).join(', ')}.</p><p class="sm">You can add these to any appointment with one tap.</p></section>`:''}${grp('Been there',o)}${own?`<button class="btn l" data-a="deltab" data-v="${esc(id)}">Remove this tab</button>`:''}`}};
+function draw(){
+ const id=view.startsWith('c:')?view.slice(2):null,u=ups();
+ $('page').innerHTML=(demo?'<div class="demo"><span>These are made-up examples.</span><button class="btn" data-a="undemo">Start my own</button></div>':'')+(id?V.c(id):V[view]());
+ const sx=$('tabs').scrollLeft;
+ $('tabs').innerHTML=`<button style="--c:var(--deep)" data-a="go" data-v="home"${view==='home'?' aria-current="page"':''}>${ic('all')}All</button>`+shown().map(c=>{const n=u.filter(a=>a.c===c.id).length;return`<button style="--c:${esc(c.c)}" data-a="go" data-v="c:${esc(c.id)}"${id===c.id?' aria-current="page"':''}>${ic(c.i)}${esc(c.n)}${n?`<em>${n}</em>`:''}</button>`}).join('');
+ $('tabs').scrollLeft=sx;
+ $('nav').innerHTML=[['home','all','Upcoming'],['cal','cal','Calendar'],0,['tabs','tabs','My tabs'],['past','past','Past']].map(x=>x?`<button data-a="go" data-v="${x[0]}"${view===x[0]?' aria-current="page"':''}>${ic(x[1])}${x[2]}</button>`:`<button class="plus" data-a="new" aria-label="Add an appointment"><span>${ic('plus')}</span>Add</button>`).join('')}
+function go(v){view=v;draw();const t=$('tabs').querySelector('[aria-current]');if(t)$('tabs').scrollLeft=t.offsetLeft-60;const y=$('lace').getBoundingClientRect().bottom+scrollY;if(scrollY>y)scrollTo(0,y)}
+/* ---------- pop-ups ---------- */
+const D=$('dlg');let tt,undo=null;
+function toast(m,u,lab){const t=$('toast');(D.open?D:document.body).append(t);t.innerHTML=`<span>${esc(m)}</span>${u?'<button data-a="undo">'+(lab||'Undo')+'</button>':''}`;undo=u||null;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,u?8000:3200)}
+function show(h){document.body.append($('toast'));D.innerHTML=h;if(!D.open)D.showModal();D.scrollTop=0}
+function shut(){document.body.append($('toast'));draft=null;if(D.open)D.close()}
+D.addEventListener('close',()=>{draft=null;document.body.append($('toast'));draw()});
+const head=(t,c)=>`<div class="dh" style="--c:${esc(c||'#5A2440')}"><h2>${esc(t)}</h2><button type="button" data-a="shut" aria-label="Close">×</button></div>`;
+function burst(){for(let i=0;i<16;i++){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.classList.add('pop');s.innerHTML=`<path d="${STAR}"/>`;const r=i/16*6.283,k=90+Math.random()*120;s.style.cssText=`left:50%;top:45%;--x:${Math.cos(r)*k}px;--y:${Math.sin(r)*k}px`;document.body.append(s);setTimeout(()=>s.remove(),1000)}}
+const people=()=>[...new Set(['Me',...sorted().map(a=>a.who).filter(Boolean)])].slice(0,8);
+const F=['n','who','d','t','e','early','w','p','ph','url','notes','rep','times'];
+function form(a){draft=a;const c=cat(a.c),ed=!!items()[a.id],opt=(l,v)=>l.map(([x,t])=>`<option value="${x}"${String(v||'')===String(x)?' selected':''}>${t}</option>`).join(''),v=k=>esc(a[k]);
+ show(head(ed?'Change appointment':'New appointment',c.c)+`<form id="fm"><div class="db">
+ <label for="n">What is it?</label><input id="n" maxlength="90" placeholder="Yearly checkup, parent meeting…" value="${v('n')}" autocomplete="off">
+ <div class="lb">Which tab does it go in?</div><div class="chips" id="cc">${cats().filter(x=>!S.set.hidden.includes(x.id)||x.id===a.c).map(x=>`<button type="button" class="chip" style="--c:${esc(x.c)}" data-a="cat" data-v="${esc(x.id)}" aria-pressed="${x.id===a.c}">${ic(x.i)}${esc(x.n)}</button>`).join('')}</div>
+ <label for="d">Day</label><input id="d" type="date" value="${v('d')}">
+ <div class="duo"><div><label for="t">Starts</label><input id="t" type="time" value="${v('t')}"></div><div><label for="e">Ends, if you know</label><input id="e" type="time" value="${v('e')}"></div></div>
+ <p class="sm">Leave the time blank if it is all day.</p><div id="warn"></div>
+ <label for="who">Who is it for?</label><div class="chips" id="pp" style="margin-bottom:8px">${people().map(x=>`<button type="button" class="chip" data-a="who" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><input id="who" maxlength="40" placeholder="Me, or type a name" value="${v('who')}">
+ <label for="p">Where?</label><input id="p" maxlength="160" placeholder="Address or office name" value="${v('p')}">
+ <div class="lb">Ring an alarm</div><div class="chips" id="aa">${AL.map(([m,t])=>`<button type="button" class="chip" data-a="al" data-v="${m}" aria-pressed="${als(a).includes(m)}">${t}</button>`).join('')}</div><p class="sm">Alarms need a start time. Pick as many as you like.</p>
+ <div class="lb">What to bring or do first</div><div class="chips" id="bb"></div>
+ <details${a.w||a.ph||a.url||a.notes||+a.early?' open':''}><summary>More details</summary>
+ <label for="w">Who are you seeing?</label><input id="w" maxlength="80" placeholder="Doctor, teacher, manager…" value="${v('w')}">
+ <label for="ph">Phone number</label><input id="ph" type="tel" maxlength="30" value="${v('ph')}">
+ <label for="url">Video or website link</label><input id="url" type="url" inputmode="url" placeholder="https://" value="${v('url')}">
+ <label for="early">Get there early?</label><select id="early">${opt([['','Right on time'],[10,'10 minutes early'],[15,'15 minutes early'],[20,'20 minutes early'],[30,'30 minutes early'],[45,'45 minutes early'],[60,'1 hour early']],a.early)}</select>
+ <label for="notes">Questions and notes</label><textarea id="notes" maxlength="3000" placeholder="Anything you want to ask or remember">${v('notes')}</textarea></details>
+ ${ed?'':`<div class="duo"><div><label for="rep">Does it repeat?</label><select id="rep">${opt([['','Just once'],['w','Every week'],['2w','Every 2 weeks'],['m','Every month'],['6m','Every 6 months'],['y','Every year']],a.rep)}</select></div><div id="tw"${a.rep?'':' hidden'}><label for="times">How many in all?</label><select id="times">${opt([2,3,4,6,8,10,12,24].map(x=>[x,x]),a.times||4)}</select></div></div>`}
+ <p id="err" role="alert" style="color:#A3223F;margin-top:12px"></p></div><div class="ft"><button class="btn g">Save my appointment</button></div></form>`);bring();warn()}
+function bring(){const c=cat(draft.c),b=draft.bring||(draft.bring=[]);$('bb').innerHTML=[...new Set([...c.b,...b.map(x=>x.x)])].map(x=>`<button type="button" class="chip" style="--c:${esc(c.c)}" data-a="bring" data-v="${esc(x)}" aria-pressed="${b.some(y=>y.x===x)}">${esc(x)}</button>`).join('')||'<p class="sm">You can add your own list after you save.</p>'}
+function grab(){if(!draft||!$('fm'))return;for(const k of F){const e=$(k);if(e)draft[k]=e.value.trim()}}
+function warn(){const a=draft;if(!a?.d){$('warn').innerHTML='';return}const m=[];if(end(a)<new Date()&&!items()[a.id])m.push('That day or time has already passed. It will save to Past.');const l=ups().filter(x=>x.d===a.d&&x.id!==a.id);for(const x of l){const hit=a.t&&x.t&&start(a)<end(x)&&start(x)<end(a);m.push(hit?`This overlaps with ${esc(x.n)} at ${tm(x.t)}.`:`You also have ${esc(x.n)}${x.t?' at '+tm(x.t):''} that day.`)}$('warn').innerHTML=m.length?`<div class="warn">${m.join('<br>')}</div>`:''}
+function step(d,r,i){if(r==='w')return plus(d,7*i);if(r==='2w')return plus(d,14*i);const x=dt(d),n=r==='m'?i:r==='6m'?6*i:12*i,y=new Date(x.getFullYear(),x.getMonth()+n,1);y.setDate(Math.min(x.getDate(),new Date(y.getFullYear(),y.getMonth()+1,0).getDate()));return ds(y)}
+document.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='fm'){grab();const a=draft,er=m=>{$('err').textContent=m};if(!a.n){er('Give it a name so you know what it is.');return $('n').focus()}if(!a.d){er('Pick the day.');return $('d').focus()}
+  if(a.url&&!/^https?:\/\//i.test(a.url))a.url='https://'+a.url;
+  const old=!!items()[a.id];a.al=als(a);const{rep,times,...b}=a,k=rep?+times||4:1,g=k>1?uid():a.g;
+  for(let i=0;i<k;i++){const x=JSON.parse(JSON.stringify(b));if(g)x.g=g;if(i){x.id=uid();x.d=step(a.d,rep,i)}hush(x,due(x));put(x)}
+  shut();draw();burst();toast(k>1?k+' appointments saved':'Saved for '+f(a.d,{weekday:'short',month:'short',day:'numeric'})+(a.t?' at '+tm(a.t):''),()=>A.ics(a.id),old?'Update phone alarm':'Set phone alarm')}
+ if(e.target.id==='bf'){const a=items()[e.target.dataset.v],v=$('bi').value.trim();if(a&&v){a.bring=[...(a.bring||[]),{x:v}];put(a);see(a.id,1);$('bi').focus()}}
+ if(e.target.id==='tf'){const n=$('tn').value.trim();if(!n)return $('tn').focus();const c={id:'t'+uid(),n,c:dirtyTab.c,i:dirtyTab.i};S.set.custom.push(c);putSet();shut();go('c:'+c.id);burst()}});
+function see(id,stay){const a=items()[id];if(!a)return;const c=cat(a.c),b=by(a),y=D.scrollTop,up=isUp(a),fx=(k,v)=>v?`<div class="fact"><span>${k}</span><span>${v}</span></div>`:'';
+ show(head(a.n,c.c)+`<div class="db" data-id="${esc(id)}"><span class="count">${a.s?SN[a.s]:until(a)}</span><h3 style="font-size:22px">${long(a.d)}</h3><p style="font:400 20px Lora,serif">${a.t?tm(a.t)+(a.e?' to '+tm(a.e):''):'All day'}</p>
+ ${fx('Get there by',b)}${a.t?fx('Alarms',alTxt(a)):''}${fx('Tab',esc(c.n))}${fx('For',esc(a.who))}${fx('Seeing',esc(a.w))}${a.p?fx('Where',`${esc(a.p)}<br><a href="${esc(mapUrl(a.p))}" target="_blank" rel="noopener">Get directions</a>`):''}${a.ph?fx('Phone',`<a href="tel:${esc(a.ph.replace(/[^\d+]/g,''))}">${esc(a.ph)}</a>`):''}${/^https?:\/\//i.test(a.url||'')?fx('Link',`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url)}</a>`):''}
+ ${up?'':`<div class="lb">How did it go?</div><div class="chips">${Object.entries(SN).map(([k,t])=>`<button class="chip" data-a="stat" data-v="${k}" aria-pressed="${a.s===k}">${t}</button>`).join('')}</div>`}
+ ${up?`<div class="empty" style="margin-top:18px;padding:16px"><h3>Make my phone ring</h3><p class="sm">Send it to your phone calendar so it alerts you even when this book is closed.</p><div class="btns" style="justify-content:center"><button class="btn" data-a="ics" data-v="${esc(id)}">${a.g?'Phone calendar, all repeats':'Phone calendar, with my alarms'}</button><a class="btn l" href="${esc(gcal(a))}" target="_blank" rel="noopener">Google Calendar</a></div><p class="sm" style="margin-top:10px">Google Calendar uses the alert times in your own Google settings.</p></div>`:''}
+ <div class="lb">What to bring or do first</div>${(a.bring||[]).map((x,i)=>`<div class="ck"><button data-a="tick" data-v="${i}" aria-pressed="${!!x.k}" aria-label="${esc(x.x)}"><i></i></button><span>${esc(x.x)}</span><button data-a="untick" data-v="${i}" aria-label="Remove ${esc(x.x)}">×</button></div>`).join('')}<form id="bf" class="add" data-v="${esc(id)}"><input id="bi" maxlength="90" placeholder="Add something" aria-label="Add something to bring or do"><button class="btn">Add</button></form>
+ <label for="qn">Questions and notes</label><textarea id="qn" maxlength="3000">${esc(a.notes)}</textarea>
+ <label for="an">What they said, and what is next</label><textarea id="an" maxlength="3000" placeholder="Fill this in after you go">${esc(a.after)}</textarea>
+ <div class="btns"><button class="btn" data-a="edit" data-v="${esc(id)}">Change it</button><button class="btn l" data-a="follow" data-v="${esc(id)}">Book a follow-up</button><button class="btn l" data-a="copy" data-v="${esc(id)}">Copy to text someone</button>${up?`<button class="btn l" data-a="stat" data-v="canceled">It got canceled</button>`:''}<button class="btn l" data-a="del" data-v="${esc(id)}">Delete</button>${a.g&&sorted().filter(x=>x.g===a.g&&x.d>=a.d).length>1?`<button class="btn l" data-a="delall" data-v="${esc(id)}">Delete this and later repeats</button>`:''}</div></div>`);if(stay)D.scrollTop=y}
+function newTab(){dirtyTab=dirtyTab||{c:PAL[0],i:PI[0]};const n=$('tn')?.value||'';show(head('Make my own tab',dirtyTab.c)+`<form id="tf"><div class="db"><label for="tn">Tab name</label><input id="tn" maxlength="28" placeholder="Dance, football, photo shoots…" value="${esc(n)}"><div class="lb">Color</div><div class="chips">${PAL.map((c,i)=>`<button type="button" data-a="tc" data-v="${c}" aria-label="Color ${i+1}" aria-pressed="${dirtyTab.c===c}" style="width:46px;height:46px;border-radius:50%;background:${c};box-shadow:${dirtyTab.c===c?'0 0 0 3px var(--paper),0 0 0 6px var(--gold)':'none'}"></button>`).join('')}</div><div class="lb">Picture</div><div class="chips">${PI.map(i=>`<button type="button" class="chip" style="--c:${dirtyTab.c}" data-a="ti" data-v="${i}" aria-pressed="${dirtyTab.i===i}" aria-label="${i} picture">${ic(i)}</button>`).join('')}</div></div><div class="ft"><button class="btn g">Make my tab</button></div></form>`)}
+/* ---------- phone calendar file, with alerts a day and two hours before ---------- */
+function ics(l){const x=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1'),z=d=>ds(d).replace(/-/g,'')+'T'+p2(d.getHours())+p2(d.getMinutes())+'00',fold=s=>(s.match(/.{1,60}/gu)||[]).join('\r\n '),o=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Evolve With Nik//Appointment Book//EN'],stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+ for(const a of l){o.push('BEGIN:VEVENT','UID:'+a.id+'@evolvewithnik','DTSTAMP:'+stamp,a.t?'DTSTART:'+z(start(a)):'DTSTART;VALUE=DATE:'+a.d.replace(/-/g,''),a.t?'DTEND:'+z(end(a)):'DTEND;VALUE=DATE:'+plus(a.d,1).replace(/-/g,''),'SUMMARY:'+x(a.n+(a.who&&a.who!=='Me'?' ('+a.who+')':'')));if(a.p)o.push('LOCATION:'+x(a.p));const n=[a.w&&'Seeing '+a.w,a.ph,a.url,(a.bring||[]).length&&'Bring: '+a.bring.map(b=>b.x).join(', '),a.notes].filter(Boolean).join('\n');if(n)o.push('DESCRIPTION:'+x(n));
+  for(const t of a.t?als(a).map(m=>+m?'-PT'+ +m+'M':'PT0S'):['-PT12H'])o.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(a.n),'TRIGGER:'+t,'END:VALARM');o.push('END:VEVENT')}
+ o.push('END:VCALENDAR');return o.map(fold).join('\r\n')+'\r\n'}
+async function save(name,data,ok){
+ if(dl)try{await dl.save({filename:name,data});return toast(ok)}catch{return toast('It did not download. Try once more.')}
+ if(HOSTED)return toast(name.endsWith('.ics')?'Files are blocked in this view. Open the appointment and tap Google Calendar.':'Files are blocked in this view. Tap Copy a backup.');
+ const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.ics')?'text/calendar;charset=utf-8':'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);toast(ok)}
+/* ---------- example book ---------- */
+function mkDemo(){const T=today(),m=(k,n,c,t,o)=>{const id='x'+Math.random().toString(36).slice(2);return[id,{id,n,c,d:plus(T,k),t,who:'Me',bring:[],...o}]};return Object.fromEntries([m(1,'Yearly checkup','doctor','10:15',{w:'Dr. Example',p:'Riverside Family Clinic',ph:'555-0142',early:'15',bring:[{x:'Insurance card',k:1},{x:'Photo ID'},{x:'My questions'}],notes:'Ask about my energy lately.'}),m(3,'Parent teacher conference','conf','15:30',{who:'My son',w:'His teacher',p:'Room 12'}),m(5,'HR specialist interview','interview','13:00',{e:'13:45',url:'https://example.com/meeting',early:'10',bring:[{x:'Copies of my resume'},{x:'Questions to ask them'}]}),m(5,'Silk press','beauty','17:00',{}),m(9,'Cleaning and eye exam','dental','09:00',{}),m(16,'School open house','school','18:00',{who:'My son'}),m(33,'Oil change','car','08:30',{}),m(-6,'Shot record visit','kids','11:00',{who:'My son',s:'went',after:'All caught up. Come back in a year.'}),m(-2,'Call with the bank','legal','14:00',{})])}
+/* ---------- taps ---------- */
+const fresh=o=>({id:uid(),n:'',c:'doctor',d:'',t:'',e:'',who:'Me',bring:[],...o});
+const A={go:v=>go(v),shut,
+ al(v,b){const m=+v,l=als(draft).slice(),i=l.indexOf(m);i<0?l.push(m):l.splice(i,1);draft.al=l;b.setAttribute('aria-pressed',i<0)},
+ hush(){$('alm').close()},snooze(){snz.push({id:$('alm').dataset.v,at:Date.now()+6e5});keepSnz();$('alm').close();toast('I will remind you in 10 minutes if the book is open')},almsee(v){$('alm').close();see(v)},
+ test(){const d=new Date(Date.now()+36e5);ring({id:'',n:'This is what your alarm looks like',d:ds(d),t:p2(d.getHours())+':'+p2(d.getMinutes())},1)},
+ async copyback(){try{await navigator.clipboard.writeText(JSON.stringify({items:S.items,set:S.set}));toast('Backup copied. Paste it in your notes or an email.')}catch{toast('Copy did not work here.')}},
+ async paste(){if(!await restore($('pb').value))$('pb').focus()},
+ new:v=>form(fresh({c:v||(view.startsWith('c:')?view.slice(2):shown()[0]?.id||'other'),d:view==='cal'?day:''})),newday:v=>form(fresh({d:v,c:shown()[0]?.id||'other'})),
+ see:v=>see(v),edit:v=>form(JSON.parse(JSON.stringify(items()[v]))),
+ follow(v){const{id,g,s,after,notes,e,t,d,...a}=items()[v];form(fresh({...JSON.parse(JSON.stringify(a)),bring:(a.bring||[]).map(b=>({x:b.x})),id:uid(),d:'',t:'',e:'',notes:''}))},
+ cat(v,b){grab();draft.c=v;for(const x of $('cc').children)x.setAttribute('aria-pressed',x===b);D.querySelector('.dh').style.setProperty('--c',cat(v).c);bring()},
+ who(v){$('who').value=v;grab()},bring(v){const b=draft.bring,i=b.findIndex(x=>x.x===v);i<0?b.push({x:v}):b.splice(i,1);bring()},
+ tick(v){const id=cur(),a=items()[id];a.bring[v].k=a.bring[v].k?0:1;put(a);see(id,1)},untick(v){const id=cur(),a=items()[id];a.bring.splice(v,1);put(a);see(id,1)},
+ stat(v){const id=cur(),a=items()[id];if(a.s===v)delete a.s;else a.s=v;put(a);if(v==='went'&&a.s)burst();see(id,1)},
+ del(v){const a=items()[v];del(v);shut();draw();toast('Deleted',()=>{put(a);draw()})},
+ delall(v){const a=items()[v],l=sorted().filter(x=>x.g===a.g&&x.d>=a.d);l.forEach(x=>del(x.id));shut();draw();toast(l.length+' deleted',()=>{l.forEach(put);draw()})},
+ undo(){const u=undo;$('toast').hidden=true;u&&u()},
+ async copy(v){const a=items()[v],t=[a.n,long(a.d)+(a.t?' at '+tm(a.t):''),a.who&&'For: '+a.who,a.w&&'Seeing: '+a.w,a.p&&'Where: '+a.p,a.ph&&'Phone: '+a.ph,a.url].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t);toast('Copied. Paste it in a text.')}catch{toast('Copy did not work here.')}},
+ ics(v){const a=items()[v];return save('appointment.ics',ics(a.g?ups().filter(x=>x.g===a.g):[a]),'Open the file to add it, with your alarms')},icsall(){const l=ups();l.length?save('my-appointments.ics',ics(l),'Open the file to add them, with alerts'):toast('Nothing coming up to send')},
+ backup:()=>save('appointment-book-backup.json',JSON.stringify({items:S.items,set:S.set}),'Backup downloaded'),pick:()=>$('file').click(),
+ day(v){day=v;draw()},calmode(v){mode=v;ym=day.slice(0,7);draw()},wk(v){day=plus(day,+v);ym=day.slice(0,7);draw()},goday(v){day=v;ym=v.slice(0,7);go('cal')},mon(v){const[y,m]=ym.split('-').map(Number),d=new Date(y,m-1+ +v,1);ym=ds(d).slice(0,7);day=ym===today().slice(0,7)?today():ds(d);draw()},now(){day=today();ym=day.slice(0,7);draw()},
+ demo(){demo=mkDemo();draw();scrollTo(0,0)},undemo(){demo=null;go('home')},
+ newtab(){dirtyTab=null;newTab()},tc(v){dirtyTab.c=v;newTab()},ti(v){dirtyTab.i=v;newTab()},
+ hide(v){const h=S.set.hidden,i=h.indexOf(v);i<0?h.push(v):h.splice(i,1);putSet();const y=scrollY;draw();$('page').querySelector('details').open=true;scrollTo(0,y)},
+ deltab(v){const o=S.set.custom,c=o.find(x=>x.id===v),mv=Object.values(S.items).filter(a=>a.c===v);S.set.custom=o.filter(x=>x!==c);mv.forEach(a=>{a.c='other';put(a)});putSet();go('tabs');toast('Tab removed'+(mv.length?'. Its appointments moved to Everything else.':''),()=>{S.set.custom.push(c);mv.forEach(a=>{const x=S.items[a.id];if(x){x.c=v;put(x)}});putSet();draw()})}};
+const cur=()=>D.querySelector('.db').dataset.id;
+document.addEventListener('click',e=>{if(e.target===D){if(!$('fm')&&!$('tf'))shut();return}const b=e.target.closest('[data-a]');if(b)A[b.dataset.a]?.(b.dataset.v,b)});
+document.addEventListener('input',e=>{const i=e.target.id;if(i==='find'){find=e.target.value;$('list').innerHTML=listHtml()}else if($('fm')?.contains(e.target)){grab();if(i==='rep')$('tw').hidden=!e.target.value;if('dte'.includes(i))warn();$('err').textContent=''}});
+document.addEventListener('change',async e=>{const i=e.target.id;
+ if(i==='qn'||i==='an'){const a=items()[cur()];if(a){a[i==='qn'?'notes':'after']=e.target.value;put(a)}}
+ if(i==='file'){const x=e.target.files[0];e.target.value='';if(x)restore(await x.text())}});
+function restore(txt){try{const o=JSON.parse(txt);let n=0;for(const a of Object.values(o.items||{}))if(a&&typeof a.id==='string'&&/^[\w-]{1,60}$/.test(a.id)&&/^\d{4}-\d\d-\d\d$/.test(a.d)&&/^(\d\d:\d\d)?$/.test(a.t||'')&&/^(\d\d:\d\d)?$/.test(a.e||'')){if(!Array.isArray(a.bring))a.bring=[];if(a.al)a.al=[].concat(a.al).filter(m=>AL.some(y=>y[0]===m));put(a);n++}for(const c of o.set?.custom||[])if(c&&typeof c.id==='string'&&/^#[0-9a-f]{6}$/i.test(c.c)&&!S.set.custom.some(y=>y.id===c.id))S.set.custom.push({id:c.id,n:String(c.n),c:c.c,i:String(c.i)});putSet();draw();toast(n+' appointments brought back');return 1}catch{toast('That is not an appointment backup.')}}
+/* ---------- start ---------- */
+for(const[x,y,s,d]of[[6,12,16,2.6],[14,82,12,3.4],[30,8,11,2.9],[43,70,20,3.8],[52,16,14,2.4],[60,84,12,3.1],[70,10,18,3.6],[78,88,16,2.7],[93,64,22,3.3],[96,12,13,2.5],[37,90,10,3],[87,40,12,4]])$('top').insertAdjacentHTML('beforeend',`<svg class="tw" viewBox="0 0 24 24" aria-hidden="true" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s"><path d="${STAR}"/></svg>`);
+function boot(d){day=today();ym=day.slice(0,7);if(d?.view&&(V[d.view]||d.view.startsWith('c:')))view=d.view;if(d?.demo)demo=d.demo;draw();if(d?.draft)form(d.draft);link();setTimeout(alarms,1500)}
+let mark=today();
+setInterval(()=>{alarms();const c=$('count');if(today()!==mark){mark=today();if(!D.open)draw()}else if(c){const a=items()[c.dataset.v];if(a&&isUp(a))c.textContent=until(a);else if(!D.open&&document.activeElement?.id!=='find')draw()}},2e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)alarms();if(!document.hidden&&!D.open&&document.activeElement?.id!=='find')draw()});
+boot();
+}
+</script>
+</body>
+</html>
